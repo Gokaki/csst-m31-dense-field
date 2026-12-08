@@ -1,4 +1,4 @@
-"""Phase 0 dataset scanner.
+"""Inventory FITS images and reference catalogs.
 
 This script inventories raw CSST M31 images and reference catalogs.
 It writes CSV/JSON reports under `outputs/reports/` by default.
@@ -42,7 +42,7 @@ def build_parser() -> argparse.ArgumentParser:
 def main() -> int:
     args = build_parser().parse_args()
     summary = scan_dataset(args.image_dir, args.catalog_dir, args.output_dir)
-    print("Phase 0 scan finished.")
+    print("Input inventory complete.")
     print(f"Images: {summary['n_images']} ({summary['n_image_errors']} errors)")
     print(f"Reference catalogs: {summary['n_reference_catalogs']} ({summary['n_catalog_errors']} errors)")
     print(f"Reports written to: {summary['output_dir']}")

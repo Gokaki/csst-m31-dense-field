@@ -117,7 +117,7 @@ def process_catalog(path: Path, models: dict[str, dict[str, object]], out_dir: P
     return {'input': str(path), 'output': str(out_path), 'n': int(len(final)), 'n_ref_residual': int(len(ref_sep)), 'ref_wcs_rms_mas': float(np.sqrt(np.mean(ref_sep ** 2))) if len(ref_sep) else None, 'ref_wcs_median_mas': float(np.median(ref_sep)) if len(ref_sep) else None, 'ref_wcs_p95_mas': float(np.percentile(ref_sep, 95)) if len(ref_sep) else None, 'quality_counts': final['wcs_v02_quality'].value_counts(dropna=False).to_dict()}
 
 def main() -> None:
-    parser = argparse.ArgumentParser()
+    parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--recommended-dir', type=Path, default=Path('20260614/outputs/recommended_catalogs'))
     parser.add_argument('--best-json', type=Path, default=Path('20260614/outputs/wcs_v02/wcs_v02_best_by_chip.json'))
     parser.add_argument('--catalog-dir', type=Path, default=Path('Data_Challenge_upload'))

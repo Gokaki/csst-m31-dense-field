@@ -245,7 +245,7 @@ def write_report(all_summary: pd.DataFrame, out_path: Path) -> None:
     out_path.write_text('\n'.join(lines), encoding='utf-8')
 
 def main() -> None:
-    parser = argparse.ArgumentParser()
+    parser = argparse.ArgumentParser(description="Compare polynomial WCS models and local reference-star residual corrections.")
     parser.add_argument('--catalog-dir', type=Path, default=Path('Data_Challenge_upload'))
     parser.add_argument('--out-dir', type=Path, default=Path('20260614/outputs/wcs_v02'))
     parser.add_argument('--fig-dir', type=Path, default=Path('20260614/figures/wcs_v02'))

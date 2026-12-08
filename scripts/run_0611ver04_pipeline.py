@@ -9,6 +9,8 @@ from __future__ import annotations
 
 import argparse
 
+import sys
+
 import csv
 
 import json
@@ -42,6 +44,13 @@ from scipy.spatial import cKDTree
 from PIL import Image
 
 from PIL import ImageDraw
+
+SRC_ROOT = Path(__file__).resolve().parents[1] / "src"
+if str(SRC_ROOT) not in sys.path:
+    sys.path.insert(0, str(SRC_ROOT))
+
+from csst_m31.input_checks import check_ver04_inputs, check_loaded_image_pixels
+from csst_m31.run_options import add_run_options, select_image_paths, build_run_plan, positive_int
 
 PEAK_SIGMA = 1.0
 
@@ -1232,10 +1241,13 @@ def write_reference_diagnostics(path: Path, ref_cat: np.ndarray, ref_idx: np.nda
     }
     return stats
 
-def run_one_chip(fits_path: Path, output_dir: Path, max_detections: int = MAX_DETECTIONS_PER_CHIP) -> dict[str, object]:
+def run_one_chip(fits_path: Path, output_dir: Path, max_detections: int = MAX_DETECTIONS_PER_CHIP, *, write_plots: bool = True) -> dict[str, object]:
     chip = chip_from_path(fits_path)
     ref_path = fits_path.with_name(f"{fits_path.stem}_top1000.cat")
     data, header = load_image(fits_path)
+    pixel_report = check_loaded_image_pixels(data, fits_path)
+    if not pixel_report.ok:
+        raise InputValidationError(format_input_issues(pixel_report))
     ref_cat = parse_reference_catalog(ref_path)
     filter_name = str(header.get("FILTER", "UNKNOWN"))
     chip_dir = output_dir / f"chip{chip}"
@@ -1243,14 +1255,16 @@ def run_one_chip(fits_path: Path, output_dir: Path, max_detections: int = MAX_DE
     sky_map, wcs_stats = fit_wcs_with_validation(ref_cat)
     psf, psf_stats = build_empirical_psf(data, ref_cat)
     np.save(chip_dir / f"chip{chip}_psf.npy", psf)
-    save_psf_png(psf, chip_dir / f"chip{chip}_psf.png")
+    if write_plots:
+        save_psf_png(psf, chip_dir / f"chip{chip}_psf.png")
     background_map, rms_map, normalized = estimate_background_rms_map(data)
     np.save(chip_dir / f"chip{chip}_background.npy", background_map)
     np.save(chip_dir / f"chip{chip}_rms.npy", rms_map)
     np.save(chip_dir / f"chip{chip}_normalized.npy", normalized)
-    save_array_preview(chip_dir / f"chip{chip}_background_map.png", background_map, f"chip {chip} background")
-    save_array_preview(chip_dir / f"chip{chip}_rms_map.png", rms_map, f"chip {chip} RMS")
-    save_array_preview(chip_dir / f"chip{chip}_normalized_preview.png", normalized, f"chip {chip} normalized", 1, 99.7)
+    if write_plots:
+        save_array_preview(chip_dir / f"chip{chip}_background_map.png", background_map, f"chip {chip} background")
+        save_array_preview(chip_dir / f"chip{chip}_rms_map.png", rms_map, f"chip {chip} RMS")
+        save_array_preview(chip_dir / f"chip{chip}_normalized_preview.png", normalized, f"chip {chip} normalized", 1, 99.7)
     threshold_sigma = CHIP_DETECTION_SIGMA.get(chip, DETECTION_SIGMA)
     xx_old, yy_old, peaks_old, sky_global, smooth_sigma = detect_candidates(data, max_detections=max_detections, threshold_sigma=threshold_sigma)
     xx_norm, yy_norm, peaks_norm, norm_smooth_sigma = detect_candidates_normalized(normalized, max_detections=max_detections, threshold_sigma=threshold_sigma)
@@ -1309,9 +1323,10 @@ def run_one_chip(fits_path: Path, output_dir: Path, max_detections: int = MAX_DE
     sky = sky_map.pixel_to_world(measurements.x_image, measurements.y_image)
     write_catalog(chip_dir / f"chip{chip}_0611_catalog.csv", chip, filter_name, measurements, sky, mag, mag_err)
     ref_stats = write_reference_diagnostics(chip_dir / f"chip{chip}_reference_diagnostics.csv", ref_cat, ref_idx, det_idx, dist, measurements, mag, sky)
-    save_overlay_png(data, measurements, ref_cat, chip_dir / f"chip{chip}_overlay_candidates_refs.png")
-    save_density_png(measurements, data.shape, chip_dir / f"chip{chip}_candidate_density.png")
-    if len(ref_idx):
+    if write_plots:
+        save_overlay_png(data, measurements, ref_cat, chip_dir / f"chip{chip}_overlay_candidates_refs.png")
+        save_density_png(measurements, data.shape, chip_dir / f"chip{chip}_candidate_density.png")
+    if write_plots and len(ref_idx):
         save_scatter_png(np.asarray(ref_cat["mag"][ref_idx], dtype=float), mag[det_idx] - np.asarray(ref_cat["mag"][ref_idx], dtype=float), "reference mag", "det_mag - ref_mag", chip_dir / f"chip{chip}_mag_residual_vs_refmag.png", y_abs_limit=0.5)
         save_scatter_png(measurements.snr[det_idx], sky[det_idx].separation(SkyCoord(ref_cat["ra_orig"][ref_idx] * u.deg, ref_cat["dec_orig"][ref_idx] * u.deg, frame="icrs")).mas, "matched source SNR", "position residual mas", chip_dir / f"chip{chip}_position_residual_vs_snr.png")
     unique_layers, layer_counts = np.unique(measurements.reliability_layer, return_counts=True)
@@ -1325,8 +1340,9 @@ def run_one_chip(fits_path: Path, output_dir: Path, max_detections: int = MAX_DE
     np.save(chip_dir / f"chip{chip}_model_image.npy", final_model)
     np.save(chip_dir / f"chip{chip}_residual_image.npy", final_residual)
     np.save(chip_dir / f"chip{chip}_residual_normalized.npy", final_residual_norm)
-    save_array_preview(chip_dir / f"chip{chip}_model_preview.png", final_model, f"chip {chip} model", 1, 99.7)
-    save_array_preview(chip_dir / f"chip{chip}_residual_preview.png", final_residual_norm, f"chip {chip} residual norm", 1, 99.5)
+    if write_plots:
+        save_array_preview(chip_dir / f"chip{chip}_model_preview.png", final_model, f"chip {chip} model", 1, 99.7)
+        save_array_preview(chip_dir / f"chip{chip}_residual_preview.png", final_residual_norm, f"chip {chip} residual norm", 1, 99.5)
     neg_x, neg_y, neg_peaks, neg_sigma = detect_candidates_normalized(-final_residual_norm, max_detections=50_000, threshold_sigma=float(RESIDUAL_PASS_SIGMA.get(chip, 7.0)))
     residual_quality_stats = {
         "final_residual_mean": float(np.mean(final_residual_norm[np.isfinite(final_residual_norm)])),
@@ -1416,26 +1432,77 @@ def export_submission_layers(output_dir: Path) -> dict[str, int]:
     (submission_dir / "submission_layer_counts.json").write_text(json.dumps(counts, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     return counts
 
+class InputValidationError(ValueError):
+    """An input problem detected after loading the image pixels."""
+
+
+def format_input_issues(report) -> str:
+    """Describe input problems with the affected path and a suggested action."""
+    return "\n".join(
+        f"{issue.severity}: {issue.path}: {issue.message} {issue.hint}"
+        for issue in report.issues
+    )
+
+
 def main() -> None:
-    parser = argparse.ArgumentParser(description="0611ver04 optimized pipeline for CSST M31 dense-field challenge.")
-    parser.add_argument("--data-dir", type=Path, default=Path("Data_Challenge_upload"))
-    parser.add_argument("--output-dir", type=Path, default=Path("0611ver04/outputs_0611ver04"))
-    parser.add_argument("--max-detections", type=int, default=MAX_DETECTIONS_PER_CHIP)
+    parser = argparse.ArgumentParser(description="Detect and measure sources with the ver04 crowded-field pipeline.")
+    parser.add_argument("--data-dir", type=Path, default=Path("Data_Challenge_upload"),
+                        help="Directory containing *.fits images and adjacent *_top1000.cat references.")
+    parser.add_argument("--output-dir", type=Path, default=Path("0611ver04/outputs_0611ver04"),
+                        help="New directory for this run. Choose a different path for each run.")
+    parser.add_argument("--max-detections", type=positive_int, default=MAX_DETECTIONS_PER_CHIP,
+                        help="Maximum initial candidates per image (default: %(default)s); residual recovery can add sources.")
+    add_run_options(parser)
     args = parser.parse_args()
     max_detections = int(args.max_detections)
-    args.output_dir.mkdir(parents=True, exist_ok=True)
-    fits_files = sorted(args.data_dir.glob("*.fits"))
+    if not args.data_dir.is_dir():
+        parser.error(f"Input directory is missing or is not a directory: {args.data_dir}. Set --data-dir to your image directory.")
+    discovered = sorted(args.data_dir.glob("*.fits"))
+    try:
+        fits_files = select_image_paths(discovered, image_names=args.image, max_images=args.max_images)
+    except ValueError as exc:
+        parser.error(str(exc))
+    report = check_ver04_inputs(args.data_dir, image_paths=fits_files)
+    if not report.ok:
+        parser.error(format_input_issues(report))
+    shapes = {Path(row["path"]).name: tuple(row["shape"]) for row in report.images if row.get("shape")}
+    plan = build_run_plan(fits_files, max_detections=max_detections,
+                          skip_plots=args.skip_plots, image_shapes=shapes,
+                          discovered_count=len(discovered))
+    plan["input_checks"] = report.to_dict()
+    plan["output_directory"] = str(args.output_dir)
+    if args.plan:
+        print(json.dumps(plan, indent=2))
+        return
+    if args.output_dir.exists():
+        parser.error(f"Output directory already exists: {args.output_dir}. Choose a new --output-dir to keep runs separate.")
+    try:
+        args.output_dir.mkdir(parents=True, exist_ok=False)
+    except OSError as exc:
+        parser.error(f"Cannot create output directory {args.output_dir}: {exc}. Choose a writable new path.")
+    (args.output_dir / "run_plan.json").write_text(json.dumps(plan, indent=2) + "\n", encoding="utf-8")
+    if report.issues:
+        print(format_input_issues(report), file=sys.stderr)
+    print(f"Processing {len(fits_files)} of {len(discovered)} images into {args.output_dir}", flush=True)
     summaries: list[dict[str, object]] = []
     for fits_path in fits_files:
         print(f"[0611] start {fits_path.name}", flush=True)
 
-        summary = run_one_chip(fits_path, args.output_dir, max_detections=max_detections)
+        try:
+            summary = run_one_chip(fits_path, args.output_dir, max_detections=max_detections,
+                                   write_plots=not args.skip_plots)
+        except InputValidationError as exc:
+            parser.exit(2, f"{exc}\nProcessing stopped before fitting {fits_path.name}. "
+                        f"Keep {args.output_dir} for diagnosis and choose a new output directory after fixing the input.\n")
+        except Exception:
+            print(f"Processing failed for {fits_path.name}. Partial files remain in {args.output_dir}; after fixing the cause, use a new output directory.", file=sys.stderr)
+            raise
         summaries.append(summary)
         print(json.dumps(summary, ensure_ascii=False)[:1200], flush=True)
     submission_counts = export_submission_layers(args.output_dir)
     global_summary = {"chips": summaries, "submission_counts": submission_counts}
     (args.output_dir / "summary_all_chips.json").write_text(json.dumps(global_summary, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-    print("[0611] all done", flush=True)
+    print(f"Completed {len(summaries)} images. Summary: {args.output_dir / 'summary_all_chips.json'}", flush=True)
 
 if __name__ == "__main__":
     main()

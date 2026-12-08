@@ -1,4 +1,4 @@
-"""Run Phase 2 WCS validation and refinement."""
+"""Compare reference positions with the header WCS and fit a refined WCS."""
 
 from __future__ import annotations
 
@@ -184,7 +184,7 @@ def run(args: argparse.Namespace) -> list[WCSSummaryRow]:
 
 
 def build_parser() -> argparse.ArgumentParser:
-    parser = argparse.ArgumentParser(description="Run Phase 2 WCS validation and refinement.")
+    parser = argparse.ArgumentParser(description="Compare reference positions with the header WCS and fit a refined WCS.")
     parser.add_argument("--image-dir", default="data/raw/images")
     parser.add_argument("--catalog-dir", default="data/raw/reference_catalogs")
     parser.add_argument("--output-residual-dir", default="outputs/catalogs/wcs_residuals")

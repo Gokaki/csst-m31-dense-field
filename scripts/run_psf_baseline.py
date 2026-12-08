@@ -1,4 +1,4 @@
-"""Phase 3 empirical PSF baseline and template photometry."""
+"""Build an empirical PSF and measure fluxes with fixed-template photometry."""
 
 from __future__ import annotations
 
@@ -206,7 +206,7 @@ def run(args: argparse.Namespace) -> list[PSFSummaryRow]:
 
 
 def build_parser() -> argparse.ArgumentParser:
-    parser = argparse.ArgumentParser(description="Run Phase 3 empirical PSF baseline.")
+    parser = argparse.ArgumentParser(description="Build an empirical PSF and measure fixed-template source fluxes.")
     parser.add_argument("--image-dir", default="data/raw/images")
     parser.add_argument("--catalog-dir", default="data/raw/reference_catalogs")
     parser.add_argument("--detection-dir", default="outputs/catalogs/initial_detections")

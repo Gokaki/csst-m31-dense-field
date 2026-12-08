@@ -1,4 +1,4 @@
-"""Run Phase 1 baseline preview, background estimation, and bright-source detection."""
+"""Estimate the background and detect bright sources with the modular baseline."""
 
 from __future__ import annotations
 
@@ -264,7 +264,7 @@ def run(args: argparse.Namespace) -> list[BaselineSummaryRow]:
 
 
 def build_parser() -> argparse.ArgumentParser:
-    parser = argparse.ArgumentParser(description="Run Phase 1 baseline source detection.")
+    parser = argparse.ArgumentParser(description="Estimate the background and detect bright point-source candidates.")
     parser.add_argument("--image-dir", default="data/raw/images")
     parser.add_argument("--catalog-dir", default="data/raw/reference_catalogs")
     parser.add_argument("--output-catalog-dir", default="outputs/catalogs/initial_detections")
