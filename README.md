@@ -1,90 +1,88 @@
-# CSST M31 Dense-Field Source Detection and Calibration
+# CSST crowded-field source detection and calibration
 
-This repository contains a compact pipeline and final catalog product for the **CSST Dense Field Challenge: Exploring M31**.
+This project studies how to detect overlapping stars, measure their brightness and calibrate their image positions onto the sky in crowded, simulated CSST images of M31. Bright-star wings, pixel-coordinate conventions and the balance between recall and measurement accuracy shaped the processing and selection choices.
 
-The task is to detect point sources in extremely crowded simulated CSST images of M31, reject unreliable detections, calibrate source positions onto the sky, calibrate fluxes into magnitudes, and export a source catalog with image positions, celestial coordinates, and magnitudes.
+This public source edition contains processing methods and a synthetic fixture. The original challenge catalog, its checksum, its overview image and its fitted WCS configuration are not supplied. This source edition does not change the existing public catalog repository.
 
-## Project Goal
+## Follow the synthetic workflow
 
-M31 is a highly crowded stellar field. Simple thresholding or aperture photometry is not reliable because many stars overlap, bright sources can contaminate nearby faint sources, and saturated or flat-topped bright stars can bias centroiding and photometry.
+This repository is for a reader comparing crowded-field detection and calibration methods, or adapting the processing source to independently authorized inputs. A detected peak is only a candidate: overlapping profiles, bright-star structure and coordinate errors can change whether its measurement is usable.
 
-This project focuses on a conservative, score-optimized catalog strategy: instead of maximizing the number of detections, it prioritizes high-confidence sources with better photometric and astrometric reliability.
+| Step | Input and action | Output to inspect |
+| --- | --- | --- |
+| Understand the stages | Read the [method notes](docs/methods.md) and the source entry points below | Background/RMS treatment, empirical PSF, joint fitting, residual passes and quality layers |
+| Generate a known input | Run `tests/make_fixture.py` in a fresh run directory | A generated image and reference material with known positions, brightnesses and WCS |
+| Exercise the processing | Run the ver04 entry point on that fixture | Candidate measurements, fit diagnostics, residual-stage results and exports |
+| Check individual methods | Run the selected synthetic tests below | Checks of detection, photometry, WCS, residual correction, joint fitting and selection boundaries |
+| Try independently authorized images | Supply your own permitted detector images, reference data and calibration configuration | A new result whose calibration and quality must be evaluated against those inputs |
 
-## Final Catalog
-
-The final exported catalog is:
-
-```text
-catalogs/final_submission_score_optimized_v04.csv
+```mermaid
+flowchart LR
+  F[Generated image and known reference] --> B[Background and RMS]
+  B --> D[Candidate detection]
+  D --> P[Empirical PSF and joint photometry]
+  P --> R[Residual-source checks]
+  R --> C[Calibration and quality selection]
+  C --> O[New diagnostic tables and exports]
+  F --> Q[Compare with known positions and brightnesses]
+  O --> Q
 ```
 
-It contains 557 high-confidence detected sources.
+The diagram describes the synthetic example. It does not expose the original challenge catalog or substitute a synthetic result for the historical science evaluation.
 
-Columns:
+## Generate and process the fixture
 
-| Column | Meaning |
-|---|---|
-| `source_id` | Internal source identifier |
-| `chip` | CSST chip ID |
-| `filter` | Filter name |
-| `xImage` | Image x coordinate in pixels |
-| `yImage` | Image y coordinate in pixels |
-| `ra` | ICRS right ascension in degrees |
-| `dec` | ICRS declination in degrees |
-| `mag` | Calibrated magnitude |
+The local verification used Python 3.14 with the versions in [requirements.txt](requirements.txt). Use a separate environment with those dependencies available and choose a new output directory for each run:
 
-## Method Overview
+```bash
+python tests/make_fixture.py --output-dir runs/check-01/input
+python scripts/run_0611ver04_pipeline.py --data-dir runs/check-01/input --output-dir runs/check-01/ver04
+```
 
-The full workflow used during development included:
+The generated image is 512 by 512 pixels and contains 81 injected Gaussian sources. The previously checked complete ver04 run recovered 81 detections and completed its photometry, residual and export stages. This exercises the implementation; it does not measure performance on crowded challenge images.
 
-1. Reading the four CSST simulated FITS images and the provided top-1000 reference catalogs.
-2. Estimating image background and noise maps.
-3. Building empirical PSF models from clean, bright, unsaturated reference stars.
-4. Detecting point-source candidates with PSF-aware image filtering and local peak selection.
-5. Handling bright or near-saturated stars using a bright-wing strategy instead of trusting flat-topped cores.
-6. Assigning reliability layers based on source quality, PSF correlation, signal-to-noise ratio, crowding, and proximity to bright stars.
-7. Fitting a custom WCS correction model using the reference stars and applying it to detected sources.
-8. Selecting a final score-optimized subset of high-confidence sources.
+The following selection runs the synthetic method tests without requesting the separately retained catalog identity check:
 
-## Score-Optimized Selection
+```bash
+PYTHONDONTWRITEBYTECODE=1 python -m unittest discover -s tests -p test_pipeline.py \
+  -k background -k empirical -k held_out -k polynomial -k joint_fit -k selection -v
+```
 
-The final catalog uses a deliberately conservative quality gate:
+These selected tests call the actual background, detection, empirical PSF, WCS, local residual, joint-fit and selection functions. The historical full suite also included a catalog-identity check that depends on an artifact excluded from this edition; an unfiltered invocation is not the public source-only test command. The commands above are documented from the existing fixture and test source; the publication edit did not rerun the scientific pipeline.
+
+## Source entry points
+
+| Entry | What it does |
+| --- | --- |
+| [ver04 pipeline](scripts/run_0611ver04_pipeline.py) | Background/RMS maps, empirical PSF, peak detection, bright-wing handling, local joint PSF photometry, residual passes, calibration and quality layers |
+| [selector and exporter](scripts/build_score_optimized_submission.py) | Historical quality cuts, configurable WCS application and output-schema checks |
+| [WCS comparison](scripts/wcs_local_correction_v02.py) and [application](scripts/apply_wcs_v02_to_recommended_catalogs.py) | Polynomial sky models, nearest-neighbor residual correction, reference cross-validation and coordinate export |
+| [modular detection](scripts/run_baseline_detection.py), [PSF](scripts/run_psf_baseline.py) and [WCS](scripts/run_wcs_validation.py) | Earlier independently runnable stages using the retained `src/csst_m31/` modules |
+| [early standalone solver](scripts/solve_m31_dense_field.py) | Earlier aperture/bright-wing solution and reliability-layer export |
+
+The modular baseline and early solver are separate development branches. Their outputs are not interchangeable with those of the complete ver04 route. The exporter requires compatible candidate diagnostics and calibration inputs; no fitted challenge configuration is included in this public edition.
+
+For independently authorized science inputs, provide the image and reference layout described by the processing source, and run ver04 into a new directory:
+
+```bash
+python scripts/run_0611ver04_pipeline.py --data-dir /path/to/authorized-inputs --output-dir runs/science-01/ver04
+```
+
+A subsequent export requires calibration appropriate to those inputs. The historical selection conditions remain explicit in the source:
 
 ```text
 reliability_layer in {precision_core, bright_wing_good}
 mag <= 20.0
 psf_corr >= 0.8
-nearest_neighbor_px >= 10
+nearest_neighbor_px >= 10.0
 ```
 
-This strategy sacrifices recall in order to improve purity, photometric stability, and astrometric stability.
+The retained `--calibrated-input` exporter route can instead accept a compatible diagnostic table with `ra_v02` and `dec_v02`; that route reapplies selection and schema conversion without fitting WCS. An exported file is a new result from the reader's inputs, not the original challenge submission.
 
-## Artificial-Star Validation
+## Decisions that make comparisons traceable
 
-Artificial-star injection tests were used during development to estimate how different catalog-selection strategies trade recall against photometric and astrometric accuracy.
+The code separates background estimation, empirical PSF measurement, coordinate calibration and final quality selection. A reviewer can therefore ask whether a change affected source finding, brightness, coordinate residuals or only the selected subset. Explicit input paths and fresh run directories preserve which configuration produced a comparison. The visible quality cuts make the submission trade-offs inspectable without hiding them behind a single score.
 
-For the final score-optimized strategy, the proxy validation result was approximately:
+The owner coordinated the overall approach and task allocation, compared evaluation and submission strategies, and organised the original final catalog and documentation. Implementation involved teammates and AI; this does not assign sole authorship of the pipeline to the owner. [Contributions](docs/contributions.md) and [source provenance](docs/source-provenance.md) describe those roles and the preparation changes.
 
-| Metric | Proxy value |
-|---|---:|
-| Artificial-star recall | 2.75% |
-| Magnitude RMS | 0.049 mag |
-| Position RMS | 6.05 mas |
-
-The low recall is intentional. This version is designed as a high-reliability submission catalog rather than a deep-recall catalog.
-
-## Code
-
-The main export script is:
-
-```text
-code/build_score_optimized_submission.py
-```
-
-It reads the previously generated candidate catalog, applies the score-optimized quality gate, recomputes sky coordinates with the WCS correction model, and writes the final catalog.
-
-## Notes
-
-This repository is a cleaned portfolio version of the project. Large FITS images, intermediate diagnostic products, and private/team submission metadata are not included.
-
-The project demonstrates practical astronomical image-processing skills, including crowded-field source detection, PSF-aware quality control, WCS calibration, photometric calibration, artificial-star testing, and score-aware catalog selection.
+The scientific libraries retain their own authorship and licence terms. Full challenge-image reprocessing and a fresh crowded-field artificial-star evaluation were not part of the source-package checks. No official score or ranking is claimed. The original challenge image data and the fitted catalog artifacts are outside this source package.
