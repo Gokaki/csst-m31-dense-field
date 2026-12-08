@@ -1,74 +1,78 @@
 # CSST crowded-field source detection and calibration
 
-This project studies how to detect overlapping stars, measure their brightness and calibrate their image positions onto the sky in crowded, simulated CSST images of M31. Bright-star wings, pixel-coordinate conventions and the balance between recall and measurement accuracy shaped the processing and selection choices.
+Detect overlapping stars, measure their brightness and calibrate image positions onto the sky in simulated CSST images of M31. The processing combines background and noise maps, an empirical point spread function (PSF), local joint photometry and residual-source detection. Bright-star wings and pixel-coordinate conventions affect the final selection.
 
-This public source edition contains processing methods and a synthetic fixture. The original challenge catalog, its checksum, its overview image and its fitted WCS configuration are not supplied. This source edition does not change the existing public catalog repository.
+## Run the synthetic example
 
-## Follow the synthetic workflow
+Local checks use Python 3.14 and the versions in [requirements.txt](requirements.txt). From the repository root, create an environment and install those dependencies. On macOS or Linux:
 
-This repository is for a reader comparing crowded-field detection and calibration methods, or adapting the processing source to independently authorized inputs. A detected peak is only a candidate: overlapping profiles, bright-star structure and coordinate errors can change whether its measurement is usable.
-
-| Step | Input and action | Output to inspect |
-| --- | --- | --- |
-| Understand the stages | Read the [method notes](docs/methods.md) and the source entry points below | Background/RMS treatment, empirical PSF, joint fitting, residual passes and quality layers |
-| Generate a known input | Run `tests/make_fixture.py` in a fresh run directory | A generated image and reference material with known positions, brightnesses and WCS |
-| Exercise the processing | Run the ver04 entry point on that fixture | Candidate measurements, fit diagnostics, residual-stage results and exports |
-| Check individual methods | Run the selected synthetic tests below | Checks of detection, photometry, WCS, residual correction, joint fitting and selection boundaries |
-| Try independently authorized images | Supply your own permitted detector images, reference data and calibration configuration | A new result whose calibration and quality must be evaluated against those inputs |
-
-```mermaid
-flowchart LR
-  F[Generated image and known reference] --> B[Background and RMS]
-  B --> D[Candidate detection]
-  D --> P[Empirical PSF and joint photometry]
-  P --> R[Residual-source checks]
-  R --> C[Calibration and quality selection]
-  C --> O[New diagnostic tables and exports]
-  F --> Q[Compare with known positions and brightnesses]
-  O --> Q
+```bash
+python3.14 -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements.txt
 ```
 
-The diagram describes the synthetic example. It does not expose the original challenge catalog or substitute a synthetic result for the historical science evaluation.
-
-## Generate and process the fixture
-
-The local verification used Python 3.14 with the versions in [requirements.txt](requirements.txt). Use a separate environment with those dependencies available and choose a new output directory for each run:
+Generate a 512 × 512 image with 81 known Gaussian sources. Check the selected inputs and run size, then process them into a new directory:
 
 ```bash
 python tests/make_fixture.py --output-dir runs/check-01/input
+python scripts/run_0611ver04_pipeline.py --data-dir runs/check-01/input --output-dir runs/check-01/ver04 --plan
 python scripts/run_0611ver04_pipeline.py --data-dir runs/check-01/input --output-dir runs/check-01/ver04
 ```
 
-The generated image is 512 by 512 pixels and contains 81 injected Gaussian sources. The previously checked complete ver04 run recovered 81 detections and completed its photometry, residual and export stages. This exercises the implementation; it does not measure performance on crowded challenge images.
+The plan checks FITS headers and reference tables and prints JSON. The processing run checks the loaded pixels before fitting, then writes its input selection and options to `run_plan.json`. Choose a new output directory for each run; existing directories are refused to keep earlier chip results out of the export.
 
-The following selection runs the synthetic method tests without requesting the separately retained catalog identity check:
+On this fixture, the complete ver04 run produces 81 detections and 80 successful joint fits. The brightest source receives the historical saturation-like classification described in the [method notes](docs/methods.md). Use these counts to check the example, then inspect the outputs:
 
-```bash
-PYTHONDONTWRITEBYTECODE=1 python -m unittest discover -s tests -p test_pipeline.py \
-  -k background -k empirical -k held_out -k polynomial -k joint_fit -k selection -v
-```
-
-These selected tests call the actual background, detection, empirical PSF, WCS, local residual, joint-fit and selection functions. The historical full suite also included a catalog-identity check that depends on an artifact excluded from this edition; an unfiltered invocation is not the public source-only test command. The commands above are documented from the existing fixture and test source; the publication edit did not rerun the scientific pipeline.
-
-## Source entry points
-
-| Entry | What it does |
+| File under the run directory | What to inspect |
 | --- | --- |
-| [ver04 pipeline](scripts/run_0611ver04_pipeline.py) | Background/RMS maps, empirical PSF, peak detection, bright-wing handling, local joint PSF photometry, residual passes, calibration and quality layers |
-| [selector and exporter](scripts/build_score_optimized_submission.py) | Historical quality cuts, configurable WCS application and output-schema checks |
-| [WCS comparison](scripts/wcs_local_correction_v02.py) and [application](scripts/apply_wcs_v02_to_recommended_catalogs.py) | Polynomial sky models, nearest-neighbor residual correction, reference cross-validation and coordinate export |
-| [modular detection](scripts/run_baseline_detection.py), [PSF](scripts/run_psf_baseline.py) and [WCS](scripts/run_wcs_validation.py) | Earlier independently runnable stages using the retained `src/csst_m31/` modules |
-| [early standalone solver](scripts/solve_m31_dense_field.py) | Earlier aperture/bright-wing solution and reliability-layer export |
+| `summary_all_chips.json` | Completed chips, detection counts, calibration diagnostics and export counts |
+| `chip18/chip18_0611_catalog.csv` | Positions, photometry methods, fit diagnostics and quality layers |
+| `chip18/chip18_reference_diagnostics.csv` | Comparisons with the supplied reference stars |
+| `chip18/chip18_psf.npy` and `chip18/chip18_*image.npy` | The PSF, fitted model and residual arrays |
+| `chip18/*.png` | Candidate overlays, background/noise maps and fit comparisons |
+| `submission/*.csv` | Exports of the quality layers defined by ver04 |
 
-The modular baseline and early solver are separate development branches. Their outputs are not interchangeable with those of the complete ver04 route. The exporter requires compatible candidate diagnostics and calibration inputs; no fitted challenge configuration is included in this public edition.
+A successful run prints the summary path. If processing fails, keep the partial files for diagnosis, fix the reported cause and rerun with a new output directory.
 
-For independently authorized science inputs, provide the image and reference layout described by the processing source, and run ver04 into a new directory:
+## Choose the work to run
+
+Start with one image from your own authorized inputs:
 
 ```bash
-python scripts/run_0611ver04_pipeline.py --data-dir /path/to/authorized-inputs --output-dir runs/science-01/ver04
+python scripts/run_0611ver04_pipeline.py --data-dir /path/to/inputs --output-dir runs/one-image --max-images 1 --plan
+python scripts/run_0611ver04_pipeline.py --data-dir /path/to/inputs --output-dir runs/one-image --max-images 1 --skip-plots
 ```
 
-A subsequent export requires calibration appropriate to those inputs. The historical selection conditions remain explicit in the source:
+| Option | Effect |
+| --- | --- |
+| `--image NAME.fits` | Select an exact filename in the input directory. Repeat the option to select several images. |
+| `--max-images N` | Process the first N selected filenames in sorted order. Each selected image still uses the full-image method. |
+| `--plan` | Check headers and reference tables, print the selected files and array sizes, then exit before creating outputs. |
+| `--skip-plots` | Skip PNG diagnostics while keeping the measurements, NPY arrays, residual calculations and summaries. |
+| `--max-detections N` | Limit initial candidates per image. Residual recovery can add sources afterwards, so the final catalog may contain more than N rows. |
+
+The plan estimates the bytes occupied by float32 values in one image array and in the six saved full-image arrays. Fitting, temporary arrays, trees, tables and the PSF use additional memory or disk space. Selecting fewer images reduces total work; a full-size selected image still needs its working arrays. Changing the initial candidate limit also changes which sources enter measurement.
+
+## Supply your own inputs
+
+Ver04 reads `*.fits` directly inside `--data-dir`, using image extension 1 and an adjacent `<image-stem>_top1000.cat`. The reference table supplies pixel positions, sky coordinates and magnitudes. See [data inputs](docs/data-inputs.md) for the filename, header and coordinate conventions, and the standalone input-check command.
+
+Challenge FITS images, supplied reference catalogs and fitted challenge WCS settings must be provided separately. The synthetic example supplies its own generated image and references. Calibration and source quality on another field should be evaluated using suitable reference stars and artificial-star tests.
+
+## Processing entry points
+
+| Entry | Use |
+| --- | --- |
+| [ver04 pipeline](scripts/run_0611ver04_pipeline.py) | Complete background, empirical PSF, peak detection, bright-wing handling, joint photometry, residual detection, calibration and quality-layer path |
+| [selector and exporter](scripts/build_score_optimized_submission.py) | Apply the historical quality cuts and export compatible measurements with caller-supplied WCS calibration |
+| [WCS comparison](scripts/wcs_local_correction_v02.py) and [application](scripts/apply_wcs_v02_to_recommended_catalogs.py) | Compare polynomial sky models and local residual corrections, then apply a selected model |
+| [modular detection](scripts/run_baseline_detection.py), [PSF](scripts/run_psf_baseline.py) and [WCS](scripts/run_wcs_validation.py) | Run the earlier stages separately to examine one method |
+| [early standalone solver](scripts/solve_m31_dense_field.py) | Run the earlier aperture/bright-wing approach |
+
+These entry points represent different stages of development. Follow the [method notes](docs/methods.md) and input requirements when moving between them. `configs/original_research_defaults.yaml` belongs to the earlier modular branch; ver04 uses its own constants and command-line options.
+
+The later selection/export path requires a compatible diagnostic table and calibration for its input field. Its historical cuts are:
 
 ```text
 reliability_layer in {precision_core, bright_wing_good}
@@ -77,12 +81,19 @@ psf_corr >= 0.8
 nearest_neighbor_px >= 10.0
 ```
 
-The retained `--calibrated-input` exporter route can instead accept a compatible diagnostic table with `ra_v02` and `dec_v02`; that route reapplies selection and schema conversion without fitting WCS. An exported file is a new result from the reader's inputs, not the original challenge submission.
+Alternatively, `--calibrated-input` accepts a diagnostic CSV already containing `ra_v02` and `dec_v02` and reapplies selection and schema conversion.
 
-## Decisions that make comparisons traceable
+## Check the methods
 
-The code separates background estimation, empirical PSF measurement, coordinate calibration and final quality selection. A reviewer can therefore ask whether a change affected source finding, brightness, coordinate residuals or only the selected subset. Explicit input paths and fresh run directories preserve which configuration produced a comparison. The visible quality cuts make the submission trade-offs inspectable without hiding them behind a single score.
+Run the synthetic numerical tests:
 
-The owner coordinated the overall approach and task allocation, compared evaluation and submission strategies, and organised the original final catalog and documentation. Implementation involved teammates and AI; this does not assign sole authorship of the pipeline to the owner. [Contributions](docs/contributions.md) and [source provenance](docs/source-provenance.md) describe those roles and the preparation changes.
+```bash
+PYTHONDONTWRITEBYTECODE=1 python -m unittest discover -s tests -p test_pipeline.py \
+  -k background -k empirical -k held_out -k polynomial -k joint_fit -k selection -v
+```
 
-The scientific libraries retain their own authorship and licence terms. Full challenge-image reprocessing and a fresh crowded-field artificial-star evaluation were not part of the source-package checks. No official score or ranking is claimed. The original challenge image data and the fitted catalog artifacts are outside this source package.
+These checks cover background estimation, detection, empirical PSF normalization and calibration, held-out WCS positions, local residual correction, joint fitting and selection boundaries. [Verification](docs/verification.md) records the tested inputs and results. The unfiltered suite also checks the historical catalog identity when that artifact is available locally.
+
+## Contributions and reuse
+
+The owner coordinated the approach and task allocation, compared evaluation and submission strategies, and organised the final catalog and documentation. Teammates and AI contributed to implementation and diagnostics. [Contributions](docs/contributions.md) and [source provenance](docs/source-provenance.md) describe that work; [reuse](docs/reuse.md) covers contributor permissions and data scope. The numerical and astronomy libraries retain their own authorship and licence terms.
