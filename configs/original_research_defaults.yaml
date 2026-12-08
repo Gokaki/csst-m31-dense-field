@@ -1,0 +1,46 @@
+run:
+  run_id: run_0001
+  random_seed: 42
+
+data:
+  image_dir: data/raw/images
+  reference_catalog_dir: data/raw/reference_catalogs
+
+phase0:
+  output_dir: outputs/reports
+
+background:
+  method: photutils_background2d
+  box_size: 64
+  filter_size: 3
+  sigma_clip: 3.0
+
+detection:
+  backend: dao
+  fwhm: 3.0
+  threshold_sigma_high: 8.0
+  threshold_sigma_low: 4.0
+
+wcs:
+  sky_columns:
+    - ra_orig
+    - dec_orig
+  sip_degree: 2
+  match_radius_pixel_initial: 2.0
+  sigma_clip: 3.0
+
+psf:
+  model: epsf
+  cutout_size: 25
+  n_iter: 3
+  group_radius_pixel: 5.0
+
+photometry:
+  zero_point_method: median_sigma_clip
+  min_calibration_stars: 30
+
+qc:
+  min_snr: 5.0
+  max_fit_chi2: 3.0
+  min_edge_distance: 20
+  max_crowding: 0.5
