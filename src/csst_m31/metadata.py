@@ -1,4 +1,4 @@
-"""Dataset scanning and metadata normalization for Phase 0."""
+"""Inventory image headers and reference catalog metadata."""
 
 from __future__ import annotations
 
@@ -287,7 +287,7 @@ def scan_dataset(
     catalog_dir: str | Path,
     output_dir: str | Path = "outputs/reports",
 ) -> dict[str, Any]:
-    """Scan FITS images and reference catalogs, then write Phase 0 reports."""
+    """Scan FITS images and reference catalogs, then write inventory reports."""
     image_paths = discover_files(image_dir, is_fits_path)
     catalog_paths = discover_files(catalog_dir, is_catalog_path)
 

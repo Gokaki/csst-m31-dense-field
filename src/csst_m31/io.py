@@ -79,8 +79,8 @@ def load_fits_image(path: str | Path, ext: int | str | None = None) -> tuple[Any
         from astropy.io import fits
     except ImportError as exc:
         raise RuntimeError(
-            "Reading FITS images requires astropy. Install it with "
-            "`pip install astropy` or the project environment file."
+            "Reading FITS images requires Astropy. Install the project dependencies "
+            "with `python -m pip install -r requirements.txt`."
         ) from exc
 
     path = Path(path)
@@ -102,14 +102,19 @@ def load_fits_image(path: str | Path, ext: int | str | None = None) -> tuple[Any
 
 
 def read_fits_header(path: str | Path, ext: int | str | None = None) -> Any:
-    """Read a FITS header without loading full image data."""
+    """Read a FITS header.
+
+    An explicit extension reads its header directly. With ``ext=None``, finding
+    the first image-like HDU accesses its data. Use the ver04 input checker for
+    header-only checks of that entry point's fixed image extension.
+    """
     try:
         from astropy.io import fits
     except ImportError as exc:
         if ext not in (None, 0, "PRIMARY"):
             raise RuntimeError(
-                "Reading non-primary FITS headers requires astropy. Install it with "
-                "`pip install astropy` or the project environment file."
+                "Reading non-primary FITS headers requires Astropy. Install the project "
+                "dependencies with `python -m pip install -r requirements.txt`."
             ) from exc
         return read_fits_header_basic(path)
 
@@ -185,8 +190,8 @@ def load_reference_catalog(path: str | Path) -> Any:
             from astropy.table import Table
         except ImportError as exc:
             raise RuntimeError(
-                "Reading FITS catalogs requires astropy. Install it with "
-                "`pip install astropy` or the project environment file."
+                "Reading FITS catalogs requires Astropy. Install the project dependencies "
+                "with `python -m pip install -r requirements.txt`."
             ) from exc
         return Table.read(path)
 
@@ -195,8 +200,8 @@ def load_reference_catalog(path: str | Path) -> Any:
     except ImportError as exc:
         if suffix == ".parquet":
             raise RuntimeError(
-                "Reading parquet catalogs requires pandas. Install it with "
-                "`pip install pandas` or the project environment file."
+                "Reading Parquet catalogs requires pandas. Install the project dependencies "
+                "with `python -m pip install -r requirements.txt`."
             ) from exc
         return load_text_catalog_basic(path)
 
@@ -209,8 +214,8 @@ def load_reference_catalog(path: str | Path) -> Any:
             from astropy.table import Table
         except ImportError as exc:
             raise RuntimeError(
-                "Reading ECSV catalogs requires astropy. Install it with "
-                "`pip install astropy` or the project environment file."
+                "Reading ECSV catalogs requires Astropy. Install the project dependencies "
+                "with `python -m pip install -r requirements.txt`."
             ) from exc
         return Table.read(path, format="ascii.ecsv")
 
