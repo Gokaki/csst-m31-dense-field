@@ -1,9 +1,9 @@
 # Contributions
 
-The portfolio owner was responsible for the overall approach, task decomposition, evaluation-metric and submission-strategy comparisons, and final catalog/document organisation. This includes deciding which trade-offs to examine and bringing the resulting material together.
+The portfolio owner coordinated the approach and task allocation, compared evaluation metrics and submission strategies, and organised the final catalog and documentation.
 
-Implementation and diagnostic work involved AI and team participation. AI was used in developing and explaining the processing code and reviewing outputs. The available project records do not give a complete file-by-file division among human teammates, so this candidate does not assign individual modules to named teammates or claim sole authorship of the pipeline.
+Teammates and AI contributed to implementation and diagnostics. AI assisted with developing and explaining the processing code and reviewing outputs. The project records describe this collaboration at the project level; individual module authorship remains unspecified.
 
-This local preparation restored runnable source entry points, translated code documentation and generated text into English, replaced machine-specific export paths with command-line inputs, and checked the retained catalog and representative processing paths. Those preparation changes are distinct from the original challenge work.
+Portfolio preparation restored the processing entry points, translated documentation into English and replaced machine-specific export paths with command-line inputs. Subsequent usage improvements added input checks, image selection, a run plan and an option to skip PNG diagnostics. The original scientific calculations and historical selection cuts remain in place.
 
-Upstream numerical and astronomy packages supply established implementations: NumPy, SciPy, pandas, Astropy, Photutils, Matplotlib and Pillow. Their authorship and licenses remain with their respective contributors.
+NumPy, SciPy, pandas, Astropy, Photutils, Matplotlib and Pillow provide the underlying numerical, astronomy and plotting tools. Their authorship and licenses remain with their respective contributors.
