@@ -1,0 +1,134 @@
+[
+  {
+    "candidate": "src/csst_m31/background.py",
+    "original_project_relative_path": "CSST/00new 20260614/src/csst_m31/background.py",
+    "original_sha256": "0bd758f00eb28f305866859739095a72d5803294a7dd29c57c04644fa1e38fc5",
+    "original_bytes": 1500
+  },
+  {
+    "candidate": "src/csst_m31/detection.py",
+    "original_project_relative_path": "CSST/00new 20260614/src/csst_m31/detection.py",
+    "original_sha256": "d4135ec7f70451eb59b8d6959085ed17a8b032da04bb0a1a5bedd935e273fa3a",
+    "original_bytes": 1898
+  },
+  {
+    "candidate": "src/csst_m31/io.py",
+    "original_project_relative_path": "CSST/00new 20260614/src/csst_m31/io.py",
+    "original_sha256": "38a0a69e34c1aac32fdbb46d5aeece380e47d04cc40afa50cc5af694fb43f748",
+    "original_bytes": 8869
+  },
+  {
+    "candidate": "src/csst_m31/metadata.py",
+    "original_project_relative_path": "CSST/00new 20260614/src/csst_m31/metadata.py",
+    "original_sha256": "dc576aee0dbca2be238d5bebc584cfb996cdae843763ccbade3514ebed7dfc45",
+    "original_bytes": 10198
+  },
+  {
+    "candidate": "src/csst_m31/psf.py",
+    "original_project_relative_path": "CSST/00new 20260614/src/csst_m31/psf.py",
+    "original_sha256": "c8909a27a311343c33b71eae2e119357692bd247b63fa991640d93b1a9dafb78",
+    "original_bytes": 8775
+  },
+  {
+    "candidate": "src/csst_m31/psf_plots.py",
+    "original_project_relative_path": "CSST/00new 20260614/src/csst_m31/psf_plots.py",
+    "original_sha256": "d48f82b0b0324e42f7572f141bf87ebc9f234e1f02985d8106604dcf9ec2ef10",
+    "original_bytes": 5581
+  },
+  {
+    "candidate": "src/csst_m31/scoring.py",
+    "original_project_relative_path": "CSST/00new 20260614/src/csst_m31/scoring.py",
+    "original_sha256": "d66611fe75b8d4212a5805d301e0fefa2550d987a271456bc29fd9a3783a78b8",
+    "original_bytes": 3779
+  },
+  {
+    "candidate": "src/csst_m31/visualization.py",
+    "original_project_relative_path": "CSST/00new 20260614/src/csst_m31/visualization.py",
+    "original_sha256": "1ed6382360a733a7d93e36544e38edf5f6681f99516eb23713cadf1c7fbf4a5b",
+    "original_bytes": 2936
+  },
+  {
+    "candidate": "src/csst_m31/wcs_plots.py",
+    "original_project_relative_path": "CSST/00new 20260614/src/csst_m31/wcs_plots.py",
+    "original_sha256": "30870cd9a3ff61fc34ac85d37605ace38593324ffaefe2bc4b8423863c09f216",
+    "original_bytes": 4726
+  },
+  {
+    "candidate": "src/csst_m31/wcsfit.py",
+    "original_project_relative_path": "CSST/00new 20260614/src/csst_m31/wcsfit.py",
+    "original_sha256": "6a13527315c0630d4a5a46b2f1cb0d915bdd8e8e6f87124d61d6e51237138a74",
+    "original_bytes": 10203
+  },
+  {
+    "candidate": "scripts/run_baseline_detection.py",
+    "original_project_relative_path": "CSST/00new 20260614/scripts/run_baseline_detection.py",
+    "original_sha256": "021ffdfb7596ca8f76060186a12940e532b79f72e655459e000a625725a42a91",
+    "original_bytes": 10554
+  },
+  {
+    "candidate": "scripts/run_psf_baseline.py",
+    "original_project_relative_path": "CSST/00new 20260614/scripts/run_psf_baseline.py",
+    "original_sha256": "06ce2b291c69f453a2e873ec070631cc966f9ca4e839af61db730949fe8c0e40",
+    "original_bytes": 8874
+  },
+  {
+    "candidate": "scripts/run_wcs_validation.py",
+    "original_project_relative_path": "CSST/00new 20260614/scripts/run_wcs_validation.py",
+    "original_sha256": "f7e785ae4e1ea4fbfdace882dee703207f50eb45ba7e0fd08bf4698d9e90f32f",
+    "original_bytes": 6907
+  },
+  {
+    "candidate": "scripts/scan_dataset.py",
+    "original_project_relative_path": "CSST/00new 20260614/scripts/scan_dataset.py",
+    "original_sha256": "46dec384fd9b6db5bc3767f4e3551cef0caf466c1f07d6f892934669c579dd95",
+    "original_bytes": 1639
+  },
+  {
+    "candidate": "scripts/solve_m31_dense_field.py",
+    "original_project_relative_path": "CSST/11/solve_m31_dense_field.py",
+    "original_sha256": "affc7af7c7c93522b39b3b150f8a33ccf30c65d5f0209f0caf1ede71221e91d3",
+    "original_bytes": 25132
+  },
+  {
+    "candidate": "scripts/apply_wcs_v02_to_recommended_catalogs.py",
+    "original_project_relative_path": "CSST/11/20260614/code/apply_wcs_v02_to_recommended_catalogs.py",
+    "original_sha256": "6dc9d12a328ec18f60125c29c9e8e07690ff41452ea65c24706c9b9f9bb967d5",
+    "original_bytes": 8519
+  },
+  {
+    "candidate": "scripts/wcs_local_correction_v02.py",
+    "original_project_relative_path": "CSST/11/20260614/code/wcs_local_correction_v02.py",
+    "original_sha256": "84544f0d5c3ffacc5691fd0ee6c90cbd0074e1238874d61094b2059b7157846a",
+    "original_bytes": 19154
+  },
+  {
+    "candidate": "scripts/build_score_optimized_submission.py",
+    "original_project_relative_path": "CSST/11/20260630_final_submission/code/build_score_optimized_submission.py",
+    "original_sha256": "6425ae5b23b9bcbaf9a5204b54a099b1d2535a8330def3f009afb84fa414583c",
+    "original_bytes": 7380
+  },
+  {
+    "candidate": "catalogs/final_submission_score_optimized_v04.csv",
+    "original_project_relative_path": "CSST_M31_GitHub_Portfolio/catalogs/final_submission_score_optimized_v04.csv",
+    "original_sha256": "859f8b5b0a5c9b0f964d1565cd05879b6c64239d80e0980408d5dffc212ec5b3",
+    "original_bytes": 52184
+  },
+  {
+    "candidate": "scripts/run_0611ver04_pipeline.py",
+    "original_project_relative_path": "CSST/11/0611ver04/run_0611ver04_pipeline.py",
+    "original_sha256": "7cfbad36102489c8870369b420194bb33233aeddb6f6f4252996ddc003d367eb",
+    "original_bytes": 115241
+  },
+  {
+    "candidate": "configs/original_research_defaults.yaml",
+    "original_project_relative_path": "CSST/00new 20260614/configs/default.yaml",
+    "original_sha256": "4e0126563947aa505d5dad18ea9b8d720ee6682b5e19e41df810f51d064f0271",
+    "original_bytes": 718
+  },
+  {
+    "candidate": "configs/wcs_v02_best_by_chip.json",
+    "original_project_relative_path": "CSST/11/20260614/outputs/wcs_v02/wcs_v02_best_by_chip.json",
+    "original_sha256": "4ee296273327e1f24fa6ae8e91e5d30d96da7a8b39e288803d3d200a953d5d82",
+    "original_bytes": 1437
+  }
+]
