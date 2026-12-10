@@ -108,4 +108,4 @@ These checks cover background estimation, detection, empirical PSF normalization
 
 ## Contributions and reuse
 
-The owner coordinated the approach and task allocation, compared evaluation and submission strategies, and organised the final catalog and documentation. Teammates and AI contributed to implementation and diagnostics. [Contributions](docs/contributions.md) and [source provenance](docs/source-provenance.md) describe that work; [reuse](docs/reuse.md) covers contributor permissions and data scope.
+I was responsible for the overall analysis approach, how the processing stages fit together, task allocation, and the comparison of evaluation methods and submission strategies. I reviewed the results and organised the final catalog and documentation. AI helped me write and check code and prepare the material more efficiently. Team members contributed to the processing modules and diagnostics. [Contributions](docs/contributions.md) and [source provenance](docs/source-provenance.md) describe this work; [reuse](docs/reuse.md) covers contributor permissions and data scope.
