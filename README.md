@@ -47,7 +47,7 @@ For a first visual check, open `chip18/chip18_overlay_candidates_refs.png` to co
 
 ## Choose the work to run
 
-Start with one image from your own authorized inputs:
+Start with one image from your input directory:
 
 ```bash
 python scripts/run_0611ver04_pipeline.py --data-dir /path/to/inputs --output-dir runs/one-image --max-images 1 --plan
@@ -82,7 +82,7 @@ Challenge FITS images, supplied reference catalogs and fitted challenge WCS sett
 | [modular detection](scripts/run_baseline_detection.py), [PSF](scripts/run_psf_baseline.py) and [WCS](scripts/run_wcs_validation.py) | Run the earlier stages separately to examine one method |
 | [early standalone solver](scripts/solve_m31_dense_field.py) | Run the earlier aperture/bright-wing approach |
 
-These entry points represent different stages of development. Follow the [method notes](docs/methods.md) and input requirements when moving between them. `configs/original_research_defaults.yaml` belongs to the earlier modular branch; ver04 uses its own constants and command-line options.
+The modular scripts run individual stages; ver04 runs the complete processing path. Check the [method notes](docs/methods.md) and input requirements when moving between them. `configs/original_research_defaults.yaml` belongs to the earlier modular branch; ver04 uses its own constants and command-line options.
 
 The later selection/export path requires a compatible diagnostic table and calibration for its input field. Its historical cuts are:
 
@@ -108,4 +108,4 @@ These checks cover background estimation, detection, empirical PSF normalization
 
 ## Contributions and reuse
 
-The owner coordinated the approach and task allocation, compared evaluation and submission strategies, and organised the final catalog and documentation. Teammates and AI contributed to implementation and diagnostics. [Contributions](docs/contributions.md) and [source provenance](docs/source-provenance.md) describe that work; [reuse](docs/reuse.md) covers contributor permissions and data scope. The numerical and astronomy libraries retain their own authorship and licence terms.
+The owner coordinated the approach and task allocation, compared evaluation and submission strategies, and organised the final catalog and documentation. Teammates and AI contributed to implementation and diagnostics. [Contributions](docs/contributions.md) and [source provenance](docs/source-provenance.md) describe that work; [reuse](docs/reuse.md) covers contributor permissions and data scope.
