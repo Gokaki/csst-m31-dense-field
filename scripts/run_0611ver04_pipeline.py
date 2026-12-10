@@ -423,45 +423,47 @@ def save_density_png(measurements: ChipMeasurements, image_shape: tuple[int, int
     img.save(path)
 
 def save_scatter_png(x: np.ndarray, y: np.ndarray, xlabel: str, ylabel: str, path: Path, y_abs_limit: float | None = None) -> None:
+    """Plot finite diagnostics with readable axes and the historical display limits."""
+    import matplotlib
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+
     path.parent.mkdir(parents=True, exist_ok=True)
-    width, height = 900, 620
-    img = Image.new("RGB", (width, height), (255, 255, 255))
-    draw = ImageDraw.Draw(img)
-    left, right, top, bottom = 80, 30, 40, 80
     good = np.isfinite(x) & np.isfinite(y)
     xs = np.asarray(x[good], dtype=np.float64)
     ys = np.asarray(y[good], dtype=np.float64)
-    if xs.size == 0:
-        draw.text((left, top), "no finite data", fill=(0, 0, 0))
-        img.save(path)
-        return
-    xmin, xmax = float(np.percentile(xs, 1)), float(np.percentile(xs, 99))
-    if xmax <= xmin:
-        xmax = xmin + 1.0
-    if y_abs_limit is None:
-        ymin, ymax = float(np.percentile(ys, 1)), float(np.percentile(ys, 99))
+    fig, ax = plt.subplots(figsize=(8, 5), layout="constrained")
+    ax.set_xlabel(xlabel)
+    ax.set_ylabel(ylabel)
+    if xs.size:
+        xmin, xmax = float(np.percentile(xs, 1)), float(np.percentile(xs, 99))
+        if xmax <= xmin:
+            xmax = xmin + 1.0
+        if y_abs_limit is None:
+            ymin, ymax = float(np.percentile(ys, 1)), float(np.percentile(ys, 99))
+        else:
+            ymin, ymax = -float(y_abs_limit), float(y_abs_limit)
+        if ymax <= ymin:
+            ymax = ymin + 1.0
+        count = xs.size
+        if count > 25_000:
+            keep = np.random.default_rng(20260611).choice(count, size=25_000, replace=False)
+            xs, ys = xs[keep], ys[keep]
+        ax.scatter(xs, ys, s=12, alpha=0.7, color="#245d91")
+        ax.set_xlim(xmin, xmax)
+        ax.set_ylim(ymin, ymax)
+        if ymin < 0 < ymax:
+            ax.axhline(0, color="#b34a36", linewidth=0.8)
+        ax.set_title(f"Reference comparison: {count} finite matches")
+        limit_note = "Display limits: x 1st–99th percentiles"
+        limit_note += "; y 1st–99th percentiles." if y_abs_limit is None else f"; y ±{y_abs_limit:g}."
+        if count > 25_000:
+            limit_note += " Plotted: 25,000 sampled matches."
+        fig.supxlabel(limit_note, fontsize=8)
     else:
-        ymin, ymax = -float(y_abs_limit), float(y_abs_limit)
-    if ymax <= ymin:
-        ymax = ymin + 1.0
-    draw.rectangle((left, top, width - right, height - bottom), outline=(0, 0, 0))
-    if xs.size > 25_000:
-        rng = np.random.default_rng(20260611)
-        keep = rng.choice(xs.size, size=25_000, replace=False)
-        xs = xs[keep]
-        ys = ys[keep]
-    for xval, yval in zip(xs, ys, strict=False):
-        px = int(left + (xval - xmin) / (xmax - xmin) * (width - left - right))
-        py = int((height - bottom) - (yval - ymin) / (ymax - ymin) * (height - top - bottom))
-        if left <= px <= width - right and top <= py <= height - bottom:
-            draw.point((px, py), fill=(20, 80, 180))
-    if ymin < 0 < ymax:
-        py0 = int((height - bottom) - (0.0 - ymin) / (ymax - ymin) * (height - top - bottom))
-        draw.line((left, py0, width - right, py0), fill=(220, 80, 80))
-    draw.text((left, height - 50), xlabel, fill=(0, 0, 0))
-    draw.text((10, top), ylabel, fill=(0, 0, 0))
-    draw.text((left, 12), f"x=[{xmin:.3g},{xmax:.3g}]  y=[{ymin:.3g},{ymax:.3g}]  n={np.sum(good)}", fill=(0, 0, 0))
-    img.save(path)
+        ax.text(0.5, 0.5, "No finite matches", transform=ax.transAxes, ha="center")
+    fig.savefig(path, dpi=150)
+    plt.close(fig)
 
 def detect_candidates(data: np.ndarray, max_detections: int = MAX_DETECTIONS_PER_CHIP, threshold_sigma: float = DETECTION_SIGMA) -> tuple[np.ndarray, np.ndarray, np.ndarray, float, float]:
     sky = float(np.median(data[::8, ::8]))
@@ -1327,8 +1329,8 @@ def run_one_chip(fits_path: Path, output_dir: Path, max_detections: int = MAX_DE
         save_overlay_png(data, measurements, ref_cat, chip_dir / f"chip{chip}_overlay_candidates_refs.png")
         save_density_png(measurements, data.shape, chip_dir / f"chip{chip}_candidate_density.png")
     if write_plots and len(ref_idx):
-        save_scatter_png(np.asarray(ref_cat["mag"][ref_idx], dtype=float), mag[det_idx] - np.asarray(ref_cat["mag"][ref_idx], dtype=float), "reference mag", "det_mag - ref_mag", chip_dir / f"chip{chip}_mag_residual_vs_refmag.png", y_abs_limit=0.5)
-        save_scatter_png(measurements.snr[det_idx], sky[det_idx].separation(SkyCoord(ref_cat["ra_orig"][ref_idx] * u.deg, ref_cat["dec_orig"][ref_idx] * u.deg, frame="icrs")).mas, "matched source SNR", "position residual mas", chip_dir / f"chip{chip}_position_residual_vs_snr.png")
+        save_scatter_png(np.asarray(ref_cat["mag"][ref_idx], dtype=float), mag[det_idx] - np.asarray(ref_cat["mag"][ref_idx], dtype=float), "Reference magnitude (mag)", "Measured - reference magnitude (mag)", chip_dir / f"chip{chip}_mag_residual_vs_refmag.png", y_abs_limit=0.5)
+        save_scatter_png(measurements.snr[det_idx], sky[det_idx].separation(SkyCoord(ref_cat["ra_orig"][ref_idx] * u.deg, ref_cat["dec_orig"][ref_idx] * u.deg, frame="icrs")).mas, "Matched-source SNR", "Position residual (mas)", chip_dir / f"chip{chip}_position_residual_vs_snr.png")
     unique_layers, layer_counts = np.unique(measurements.reliability_layer, return_counts=True)
     unique_methods, method_counts = np.unique(measurements.photometry_method, return_counts=True)
     unique_methods_v4, method_v4_counts = np.unique(measurements.photometry_method_v4, return_counts=True)
@@ -1502,7 +1504,7 @@ def main() -> None:
     submission_counts = export_submission_layers(args.output_dir)
     global_summary = {"chips": summaries, "submission_counts": submission_counts}
     (args.output_dir / "summary_all_chips.json").write_text(json.dumps(global_summary, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-    print(f"Completed {len(summaries)} images. Summary: {args.output_dir / 'summary_all_chips.json'}", flush=True)
+    print(f"Images completed: {len(summaries)}. Summary: {args.output_dir / 'summary_all_chips.json'}", flush=True)
 
 if __name__ == "__main__":
     main()
