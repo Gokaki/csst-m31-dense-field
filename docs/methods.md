@@ -1,4 +1,4 @@
-# Processing methods and actual defaults
+# Processing methods and defaults
 
 ## Ver04 path
 
@@ -34,7 +34,7 @@ The complete synthetic run exercised background, PSF, joint fitting and export, 
 
 The modular baseline uses [DAOStarFinder](https://docs.astropy.org/projects/photutils/en/stable/api/photutils.detection.DAOStarFinder.html), [Background2D](https://docs.astropy.org/projects/photutils/en/stable/api/photutils.background.Background2D.html) and [Astropy WCS fitting](https://docs.astropy.org/en/stable/api/astropy.wcs.utils.fit_wcs_from_points.html). Its detector maps both the older and current centroid column names to the output table's `x/y` fields.
 
-## Follow the actual modules
+## Processing modules
 
 Ver04 and the modular baseline have separate inputs and defaults. The later WCS/export utilities use compatible measurement tables and caller-supplied calibration settings.
 
@@ -50,16 +50,16 @@ flowchart TD
   J --> Z[Reference matching and zero points]
   Z --> O[Per-chip tables, arrays and diagnostic plots]
   O --> W[Optional WCS v02 comparison and refit]
-  W --> E[Selection and reader-generated export]
+  W --> E[Source selection and catalog export]
 ```
 
-| Source entry point | Inputs and behavior | Outputs or next reader action |
+| Entry point | Inputs and processing | Outputs |
 | --- | --- | --- |
-| [make_fixture.py](../tests/make_fixture.py) | Generates a small Gaussian-star scene and corresponding reference inputs | Use these local files with the README's ver04 command |
+| [make_fixture.py](../tests/make_fixture.py) | Generates a small Gaussian-star scene and corresponding reference inputs | FITS image and reference table for the README's ver04 command |
 | [run_0611ver04_pipeline.py](../scripts/run_0611ver04_pipeline.py), `run_one_chip` | Reads a FITS image and its adjacent `_top1000.cat`; calls `fit_wcs_with_validation`, `build_empirical_psf`, `estimate_background_rms_map`, both candidate detectors and `merge_candidate_lists` | Per-chip PSF/background/RMS/normalized arrays and previews, followed by measurements |
 | Same script, `measure_candidates`, `apply_joint_photometry`, `residual_pass_recovery` | Measures original-image candidates, fits neighboring PSF templates and checks a residual detection pass | Position/flux diagnostics, fit quality and residual-source flags; the method limits above apply |
 | Same script, `match_reference`, `sigma_clipped_zero_point`, `write_catalog` | Matches local reference stars, estimates the photometric zero point and converts coordinates | Per-chip catalogs and diagnostic comparisons |
-| [wcs_local_correction_v02.py](../scripts/wcs_local_correction_v02.py) | Compares polynomial sky models and local corrections using a supplied diagnostic reference table | Validation comparisons and fitted model settings for those local references |
+| [wcs_local_correction_v02.py](../scripts/wcs_local_correction_v02.py) | Compares polynomial sky models and local corrections using a supplied diagnostic reference table | Validation residuals and fitted model settings |
 | [apply_wcs_v02_to_recommended_catalogs.py](../scripts/apply_wcs_v02_to_recommended_catalogs.py) | Applies a caller-supplied compatible WCS configuration and selection to local tables | Coordinate exports using the supplied model |
 | [background.py](../src/csst_m31/background.py), [detection.py](../src/csst_m31/detection.py), [psf.py](../src/csst_m31/psf.py), [wcsfit.py](../src/csst_m31/wcsfit.py) | Modular baseline functions for background, DAO detection, empirical PSF measurement and astrometric fitting | Separate entry points for investigating individual methods |
 | [io.py](../src/csst_m31/io.py), [visualization.py](../src/csst_m31/visualization.py), [scoring.py](../src/csst_m31/scoring.py) | Local input/schema handling, diagnostic plots and internal surrogate scoring | Tables, plots and internal comparison scores |

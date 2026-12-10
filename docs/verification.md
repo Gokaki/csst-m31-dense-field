@@ -10,9 +10,9 @@ The full ver04 run produced 81 detections, 80 successful joint fits and one satu
 
 Local exporter checks used both a newly generated candidate table with synthetic reference/WCS inputs and a historical diagnostic table with already calibrated coordinates. Reapplying selection to the historical table produced 557 records with matching source IDs and filters, and exact numeric equality in every submission column under the recorded pandas version. Its WCS and photometry came from the saved diagnostic table. The historical CSV remained byte-for-byte unchanged.
 
-The historical final file has 557 rows and unique source IDs, finite numeric fields, and 310 NUV plus 247 u records. Its SHA256 sidecar verifies byte identity. These counts refer to catalog entries; counting stars across filters requires astronomical association.
+The published catalog has 557 rows with unique source IDs and finite numeric fields: 310 NUV and 247 u entries. Its checksum and field definitions are in [published catalog](published-catalog.md). To count individual stars across filters, match their sky positions.
 
-For scientific evaluation on a new crowded field, run artificial-star completeness and contamination checks and compare against independent positions and magnitudes. The checks above used the generated scene and saved tables. Detailed commands, source hashes and historical catalog comparisons are kept in the local project records.
+For scientific evaluation on a new crowded field, run artificial-star completeness and contamination checks and compare against independent positions and magnitudes. The checks above used the generated scene and saved tables.
 
 ## Usage checks, 2026-12-08
 
@@ -29,3 +29,9 @@ PYTHONDONTWRITEBYTECODE=1 python -m unittest discover -s tests -p test_run_optio
 ```
 
 The image-count option changes the number of complete images processed. The initial detection limit has a different effect: on the fixture, setting it to 5 allowed the residual stage to add 76 sources, returning 81 rows in total.
+
+## Example and figure checks, 2026-12-10
+
+A fresh Python 3.14 environment installed the dependencies in `requirements.txt` and passed `pip check`. The README example again produced 81 detections and 80 successful joint fits. The usage, input, resource and selected numerical tests passed.
+
+The updated scatter plots add ticks and units while retaining the original percentile limits and sampling. All 15 non-PNG outputs from the example were byte-identical before and after the plotting change. The published catalog retained its checksum and 557 rows. Its overview uses shared magnitude bins for NUV and u.

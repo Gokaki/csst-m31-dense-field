@@ -1,10 +1,10 @@
 # Data inputs
 
-Use the generated fixture for a first run, or supply images and reference catalogs that you are authorized to process. Challenge images, fitted calibration settings and original intermediate arrays are supplied separately from the processing source.
+The generated fixture supplies an image and matching references. For another field, provide the FITS image and reference table in the layout below.
 
 ## Ver04 and the standalone solver
 
-Place each image and its reference catalog together in an authorized input directory:
+Place each image and its matching reference catalog in the same directory:
 
 ```text
 input/
@@ -53,5 +53,5 @@ Use the per-chip WCS configuration from your corresponding model-selection run. 
 
 ## Historical configuration file
 
-`configs/original_research_defaults.yaml` records the earlier modular branch's background box size, PSF size and proposed quality limits. The scripts use their own command-line defaults. Change the relevant CLI options when running them; editing this historical YAML alone leaves their behavior unchanged. Actual run arguments and ver04 constants are described in the method notes.
+`configs/original_research_defaults.yaml` records the earlier modular branch's background box size, PSF size and proposed quality limits. The scripts use their own command-line defaults. Change the relevant CLI options when running them; editing this historical YAML alone leaves their behavior unchanged. See [methods](methods.md) for the ver04 constants.
 
