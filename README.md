@@ -2,7 +2,13 @@
 
 Detect overlapping stars, measure their brightness and calibrate image positions onto the sky in simulated CSST images of M31. The processing combines background and noise maps, an empirical point spread function (PSF), local joint photometry and residual-source detection. Bright-star wings and pixel-coordinate conventions affect the final selection.
 
-## Run the synthetic example
+## Inspect the published catalog
+
+The [published catalog](final_submission_score_optimized_v04.csv) contains 557 entries: 310 in NUV and 247 in u. Positions are one-based image pixels and ICRS sky coordinates in degrees; `mag` is the calibrated magnitude in the recorded filter. Entries in different filters are counted separately. See [catalog fields and provenance](docs/published-catalog.md) to inspect or validate the saved result.
+
+![Sky positions and calibrated magnitudes of the published catalog](assets/catalog-overview.png)
+
+## Prepare the environment and run an example
 
 Local checks use Python 3.14 and the versions in [requirements.txt](requirements.txt). From the repository root, create an environment and install those dependencies. On macOS or Linux:
 
@@ -35,6 +41,10 @@ On this fixture, the complete ver04 run produces 81 detections and 80 successful
 
 A successful run prints the summary path. If processing fails, keep the partial files for diagnosis, fix the reported cause and rerun with a new output directory.
 
+For a first visual check, open `chip18/chip18_overlay_candidates_refs.png` to compare detections with reference positions, then `chip18/chip18_mag_residual_vs_refmag.png` and `chip18/chip18_position_residual_vs_snr.png` for calibration diagnostics. Position residuals are in milliarcseconds and magnitude differences are in mag. These comparisons use the supplied calibration references. The generated Gaussian scene exercises the program; crowded-field recovery is evaluated with the artificial-star procedure in the method notes.
+
+![Magnitude residuals from the generated 81-source example](assets/synthetic-photometry.png)
+
 ## Choose the work to run
 
 Start with one image from your own authorized inputs:
@@ -51,6 +61,8 @@ python scripts/run_0611ver04_pipeline.py --data-dir /path/to/inputs --output-dir
 | `--plan` | Check headers and reference tables, print the selected files and array sizes, then exit before creating outputs. |
 | `--skip-plots` | Skip PNG diagnostics while keeping the measurements, NPY arrays, residual calculations and summaries. |
 | `--max-detections N` | Limit initial candidates per image. Residual recovery can add sources afterwards, so the final catalog may contain more than N rows. |
+
+For example, add `--image synthetic_18_L0_V01.fits` to select the generated chip-18 image. Ver04 takes its chip identifier from the filename; use `--image` for chip selection. Omit `--skip-plots` when you want the diagnostic PNGs listed above.
 
 The plan estimates the bytes occupied by float32 values in one image array and in the six saved full-image arrays. Fitting, temporary arrays, trees, tables and the PSF use additional memory or disk space. Selecting fewer images reduces total work; a full-size selected image still needs its working arrays. Changing the initial candidate limit also changes which sources enter measurement.
 
