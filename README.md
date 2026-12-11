@@ -101,7 +101,7 @@ The modular scripts run individual stages; ver04 runs the complete processing pa
 | [assets/](assets/) | Catalog and photometry diagnostic figures |
 | [tests/](tests/) | Generated FITS/reference fixtures and automated checks |
 
-The published catalog is at the repository root. The root-level  build_score_optimized_submission.py  delegates to  scripts/build_score_optimized_submission.py . Challenge input images and supplied reference catalogs are provided separately.
+The published catalog is at the repository root. The root-level `build_score_optimized_submission.py` delegates to `scripts/build_score_optimized_submission.py`. Challenge input images and supplied reference catalogs are provided separately.
 
 The later selection/export path requires a compatible diagnostic table and calibration for its input field. Its historical cuts are:
 
@@ -234,7 +234,7 @@ ver04は`--data-dir`直下の`*.fits`を拡張1から読み、隣接する`<imag
 | [assets/](assets/) | 星表と測光診断の図 |
 | [tests/](tests/) | 生成したFITS画像・参照表と自動確認用のファイル |
 
-公開星表はリポジトリのルートにあります。ルートの build_score_optimized_submission.py は scripts/build_score_optimized_submission.py を呼び出します。競技の入力画像と提供された参照星表は別途用意します。
+公開星表はリポジトリのルートにあります。ルートの`build_score_optimized_submission.py`は`scripts/build_score_optimized_submission.py`を呼び出します。競技の入力画像と提供された参照星表は別途用意します。
 
 後期の選別・出力には、対応する診断表と、その入力視野の較正が必要です。当時の選別条件は次のとおりです。
 
@@ -367,7 +367,7 @@ ver04直接读取`--data-dir`内的`*.fits`扩展1及相邻`<image-stem>_top1000
 | [assets/](assets/) | 星表和测光诊断图 |
 | [tests/](tests/) | 生成的FITS图像、参考表样例和自动检查文件 |
 
-公开星表位于仓库根目录。根目录的 build_score_optimized_submission.py 会调用 scripts/build_score_optimized_submission.py 。竞赛输入图像和提供的参考星表需另行提供。
+公开星表位于仓库根目录。根目录的`build_score_optimized_submission.py`会调用`scripts/build_score_optimized_submission.py`。竞赛输入图像和提供的参考星表需另行提供。
 
 后期筛选导出需要兼容诊断表及相应输入场的校准。历史筛选为：
 
