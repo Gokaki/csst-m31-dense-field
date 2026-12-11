@@ -260,7 +260,7 @@ PYTHONDONTWRITEBYTECODE=1 python -m unittest discover -s tests -p test_pipeline.
 
 ### プロジェクトへの参加と再利用
 
-友人と協力してこのプロジェクトに取り組みました。本リポジトリでは星表、処理方法、診断資料を紹介しています。AIはコードの作成・確認と文書整理を補助しました。[担当](docs/contributions.md)と[ソースの由来](docs/source-provenance.md)に仕事の記録、[再利用](docs/reuse.md)に貢献者の許可とデータ範囲を示しています。
+友人と協力してこのプロジェクトに取り組みました。本リポジトリでは星表、処理方法、診断資料を紹介しています。AIはコードの作成・確認と文書整理を補助しました。[参加・協力](docs/contributions.md)では参加の経緯を、[ソースの由来](docs/source-provenance.md)ではコードの由来を記録し、[再利用](docs/reuse.md)に貢献者の許可とデータ範囲を示しています。
 
 ---
 
