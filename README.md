@@ -6,7 +6,7 @@
 
 Detect stars and measure their positions and brightness, expressed as magnitudes, in simulated CSST images of M31 (the Andromeda galaxy). The workflow combines background and noise maps, an empirical point spread function (PSF), joint photometry of neighbouring sources and residual-source detection. Bright-star wings and pixel-coordinate conventions affect the final selection.
 
-During our team entry in the second CSST Scientific Data Challenge in May–June 2026, I planned the workflow and division of work, compared evaluation and submission choices, and checked and compiled the final catalogue and notes. The published result below contains 557 rows across the recorded filters.
+I collaborated with friends in the second CSST Science Data Challenge (May–June 2026). This repository documents the catalog, processing methods, diagnostics and reproducible examples.
 
 ## Inspect the published catalog
 
@@ -114,7 +114,7 @@ These checks cover background estimation, detection, empirical PSF normalization
 
 ## Contributions and reuse
 
-I planned the analysis workflow to turn the crowded-field images into a catalog of stellar positions and magnitudes. I divided the work with teammates, compared evaluation methods and submission options, and checked the catalogs before preparing the final submission and notes. AI helped me write and check code and organise the documentation. Team members contributed to the processing modules and diagnostics. [Contributions](docs/contributions.md) and [source provenance](docs/source-provenance.md) describe this work; [reuse](docs/reuse.md) covers contributor permissions and data scope.
+I collaborated with friends on this project. The repository documents the catalog, processing methods and diagnostics. AI assisted with writing and checking code and organizing project documentation. [Contributions](docs/contributions.md) and [source provenance](docs/source-provenance.md) describe this work; [reuse](docs/reuse.md) covers contributor permissions and data scope.
 
 ---
 
@@ -126,7 +126,7 @@ I planned the analysis workflow to turn the crowded-field images into a catalog 
 
 M31（アンドロメダ銀河）の模擬CSST画像から星を検出し、位置と、等級で表す明るさを測ります。背景・雑音マップ、経験的な点拡がり関数（PSF）、近傍天体の同時測光、残差画像からの追加検出を組み合わせています。明るい星の裾と画素座標の規約が、最終選別に影響します。
 
-2026年5〜6月、第2回のCSST科学データ処理競技にチームで参加しました。私は処理の流れと分担を考え、評価方法と提出案を比較し、最終星表と説明を確認してまとめました。以下の公開結果は、記録した各フィルターを合わせて557行あります。
+2026年5〜6月、第2回CSST科学データチャレンジに友人と協力して参加しました。本リポジトリには星表、処理方法、診断資料、再現可能な実行例を収録しています。
 
 ### 公開星表を見る
 
@@ -234,7 +234,7 @@ PYTHONDONTWRITEBYTECODE=1 python -m unittest discover -s tests -p test_pipeline.
 
 ### 担当した仕事と再利用
 
-密集した画像を恒星の位置・等級の星表へ変換する解析の流れを考えました。メンバーと分担し、評価方法と提出案を比較し、星表を確認して最終提出と説明を用意しました。AIはコードの作成・確認と資料整理を補助しました。メンバーは処理モジュールと診断に取り組みました。[担当](docs/contributions.md)と[ソースの由来](docs/source-provenance.md)に仕事の記録、[再利用](docs/reuse.md)に貢献者の許可とデータ範囲を示しています。
+友人と協力してこのプロジェクトに取り組みました。本リポジトリでは星表、処理方法、診断資料を紹介しています。AIはコードの作成・確認と文書整理を補助しました。[担当](docs/contributions.md)と[ソースの由来](docs/source-provenance.md)に仕事の記録、[再利用](docs/reuse.md)に貢献者の許可とデータ範囲を示しています。
 
 ---
 
@@ -246,7 +246,7 @@ PYTHONDONTWRITEBYTECODE=1 python -m unittest discover -s tests -p test_pipeline.
 
 从M31（仙女座星系）的CSST模拟图像中检测恒星，测量其位置和以星等表示的亮度。流程结合背景和噪声图、经验点扩散函数（PSF）、近邻源联合测光和残差源检测；亮星翼与像素坐标约定会影响最终筛选。
 
-2026年5月至6月，我与团队参加第二轮CSST科学数据挑战大赛，规划流程和分工，比较评价与提交方案，并检查、整理最终星表和说明。下方公开结果包含所记录滤光片的557行数据。
+2026年5月至6月，我与朋友合作参加第二轮CSST科学数据挑战大赛。本仓库整理了星表、处理方法、诊断资料和可复现示例。
 
 ### 查看公开星表
 
@@ -354,4 +354,4 @@ PYTHONDONTWRITEBYTECODE=1 python -m unittest discover -s tests -p test_pipeline.
 
 ### 贡献与复用
 
-我规划将密集星场图像转换为恒星位置和星等星表的分析流程，与队友分工，比较评价方法和提交选项，检查星表后整理最终提交及说明。AI协助编写和检查代码、整理文档；团队成员参与处理模块和诊断。[贡献说明](docs/contributions.md)与[代码来源](docs/source-provenance.md)记录这些工作，[复用说明](docs/reuse.md)交代贡献者许可和数据范围。
+我与朋友合作参与了这个项目。本仓库介绍星表、处理方法和诊断资料。AI协助编写和检查代码、整理文档。[贡献说明](docs/contributions.md)与[代码来源](docs/source-provenance.md)记录这些工作，[复用说明](docs/reuse.md)交代贡献者许可和数据范围。
