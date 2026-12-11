@@ -95,7 +95,7 @@ The modular scripts run individual stages; ver04 runs the complete processing pa
 | Folder | Contents |
 | --- | --- |
 | [scripts/](scripts/) | Command-line pipelines, input checks, catalog selection and export, and plotting tools |
-| [src/csst_m31/](src/csst_m31/) | Reusable input checks, metadata, background and noise estimation, detection, PSF/WCS processing, plotting and comparison-score modules |
+| [src/csst_m31/](src/csst_m31/) | Reusable input checks, metadata, file I/O, run options, background and noise estimation, detection, PSF/WCS processing, plotting and comparison scores |
 | [configs/](configs/) | Settings recorded for the earlier modular branch |
 | [docs/](docs/) | Input requirements, methods, catalog fields, source history, verification and reuse notes |
 | [assets/](assets/) | Catalog and photometry diagnostic figures |
@@ -228,7 +228,7 @@ ver04は`--data-dir`直下の`*.fits`を拡張1から読み、隣接する`<imag
 | フォルダー | 主な内容 |
 | --- | --- |
 | [scripts/](scripts/) | 処理パイプライン、入力検査、星表の選別・出力、作図のコマンド |
-| [src/csst_m31/](src/csst_m31/) | 入力・メタデータ、背景・雑音推定、検出、PSF/WCS、作図、比較用スコアのモジュール |
+| [src/csst_m31/](src/csst_m31/) | 入力検査、メタデータ、ファイル入出力、実行オプション、背景・雑音推定、検出、PSF/WCS処理、作図、比較スコアのモジュール |
 | [configs/](configs/) | 初期のモジュール構成で使った設定記録 |
 | [docs/](docs/) | 入力条件、処理方法、星表の項目、ソースの由来、検証、再利用の説明 |
 | [assets/](assets/) | 星表と測光診断の図 |
@@ -361,7 +361,7 @@ ver04直接读取`--data-dir`内的`*.fits`扩展1及相邻`<image-stem>_top1000
 | 目录 | 主要内容 |
 | --- | --- |
 | [scripts/](scripts/) | 命令行处理流程、输入检查、星表筛选与导出、绘图工具 |
-| [src/csst_m31/](src/csst_m31/) | 输入检查、元数据、背景与噪声估计、检测、PSF/WCS、绘图和内部比较评分模块 |
+| [src/csst_m31/](src/csst_m31/) | 输入检查、元数据、文件读写、运行选项、背景与噪声估计、检测、PSF/WCS处理、绘图和比较评分模块 |
 | [configs/](configs/) | 早期模块化分支使用的设置记录 |
 | [docs/](docs/) | 输入要求、处理方法、星表字段、代码来源、验证与复用说明 |
 | [assets/](assets/) | 星表和测光诊断图 |
