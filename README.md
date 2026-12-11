@@ -258,7 +258,7 @@ PYTHONDONTWRITEBYTECODE=1 python -m unittest discover -s tests -p test_pipeline.
 
 背景推定、検出、経験的PSFの正規化・較正、検証用に分けたWCS位置、局所残差補正、同時フィット、選別境界を確認します。[検証記録](docs/verification.md)に入力と結果があります。絞り込まずに実行するテストには、元の星表がローカルにある場合、その識別情報の確認も含まれます。
 
-### 担当した仕事と再利用
+### プロジェクトへの参加と再利用
 
 友人と協力してこのプロジェクトに取り組みました。本リポジトリでは星表、処理方法、診断資料を紹介しています。AIはコードの作成・確認と文書整理を補助しました。[担当](docs/contributions.md)と[ソースの由来](docs/source-provenance.md)に仕事の記録、[再利用](docs/reuse.md)に貢献者の許可とデータ範囲を示しています。
 
